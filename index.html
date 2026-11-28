@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="モリラジ">
+  <title>モリラジ v1.0</title>
+
+  <!-- GA4 Tracking Code (林業アプリ共通) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-WXBP6CPKLP"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-WXBP6CPKLP');
+  </script>
+
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --header-dark: #064e3b;
+      --header-mid: #14532d;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --green: #15803d;
+      --green-dark: #166534;
+      --amber: #b45309;
+      --amber-light: #fef3c7;
+      --speakerA: #15803d;
+      --speakerA-bg: #ecfdf5;
+      --speakerB: #b45309;
+      --speakerB-bg: #fffbeb;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* ヘッダー */
+    header {
+      background: linear-gradient(135deg, var(--header-dark) 0%, var(--header-mid) 100%);
+      color: #fff;
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      color: #a7f3d0;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ver-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-header.muted {
+      background: rgba(15, 23, 42, 0.45);
+      color: #94a3b8;
+    }
+
+    /* ステータスバー（本日の再生数＆ON AIR） */
+    .status-bar {
+      margin-top: 7px;
+      background: rgba(6, 78, 59, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.74rem;
+    }
+
+    .listener-text {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #ecfdf5;
+      white-space: nowrap;
+    }
+
+    .listener-num {
+      font-weight: 900;
+      color: #fde047;
+      font-size: 0.88rem;
+    }
+
+    .onair-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #d1fae5;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .onair-pill.live {
+      background: #dc2626;
+      border-color: #f87171;
+      color: #fff;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px;
+      padding-bottom: 130px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    /* デモモード通知バナー */
+    .demo-banner {
+      display: none;
+      background: #fffbeb;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: #78350f;
+    }
+
+    .demo-banner-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-demo {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 検索ボックス（Google検索風） */
+    .search-card {
+      padding: 12px;
+    }
+
+    .search-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 6px 4px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-wrap:focus-within {
+      border-color: var(--green);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14);
+    }
+
+    .search-icon {
+      font-size: 0.95rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      padding: 6px 2px;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: #94a3b8;
+      font-size: 0.79rem;
+    }
+
+    .btn-clear-search {
+      display: none;
+      background: #e2e8f0;
+      color: #475569;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .btn-search-go {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .search-note {
+      margin-top: 6px;
+      padding: 0 6px;
+      font-size: 0.69rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* 動的キーワードチップ（検索ログが溜まったら表示） */
+    .hot-chips-area {
+      display: none;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    .hot-chips-label {
+      font-size: 0.71rem;
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .hot-chips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .hot-chip {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.12s ease;
+    }
+
+    .hot-chip.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .hot-chip-count {
+      font-size: 0.64rem;
+      opacity: 0.78;
+    }
+
+    /* 期間切替タブ（今日の新着 / 直近7日間） */
+    .period-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .period-btn {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .period-btn.active {
+      border-color: var(--green);
+      background: #f0fdf4;
+      color: var(--green-dark);
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.12);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      gap: 6px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .news-updated {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .btn-refresh {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .btn-refresh:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 一気聴きバナー */
+    .btn-digest-banner {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #15803d 0%, #064e3b 100%);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(6, 78, 59, 0.25);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-digest-banner:active {
+      transform: scale(0.99);
+    }
+
+    .digest-left {
+      min-width: 0;
+    }
+
+    .digest-main-text {
+      font-size: 0.87rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .digest-sub-text {
+      font-size: 0.69rem;
+      color: #d1fae5;
+      margin-top: 2px;
+    }
+
+    .digest-pill {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: #fde047;
+      color: #0f172a;
+    }
+
+    /* ニュース一覧 */
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .news-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 10px 11px;
+      background: #fff;
+      transition: border-color 0.15s ease;
+    }
+
+    .news-card:hover {
+      border-color: #86efac;
+    }
+
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.69rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .news-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .date-badge {
+      background: #ecfdf5;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .date-badge.archive {
+      background: #f1f5f9;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    .news-source {
+      font-weight: 700;
+      color: #475569;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .news-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .news-title mark {
+      background: #fef08a;
+      color: #0f172a;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .news-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-listen-news {
+      background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .news-ext-link {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #15803d;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .news-empty {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    /* ラジオブース */
+    #studio-section {
+      display: none;
+    }
+
+    .studio-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .studio-title-wrap {
+      min-width: 0;
+    }
+
+    .studio-queue-badge {
+      display: inline-block;
+      margin-bottom: 4px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .studio-topic-label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .studio-source-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .studio-source-link {
+      font-weight: 700;
+      color: #15803d;
+      text-decoration: none;
+    }
+
+    .btn-back {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 2人のパーソナリティステージ */
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: #062f23;
+      border-radius: 12px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+    }
+
+    .host-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+
+    .host-card.speaking-a {
+      border-color: #4ade80;
+      background: rgba(21, 128, 61, 0.35);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.42);
+    }
+
+    .host-card.speaking-b {
+      border-color: #fbbf24;
+      background: rgba(180, 83, 9, 0.35);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.42);
+    }
+
+    .host-avatar {
+      font-size: 1.9rem;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .host-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .host-role {
+      font-size: 0.67rem;
+      opacity: 0.85;
+    }
+
+    .wave {
+      height: 12px;
+      margin-top: 5px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 3px;
+      visibility: hidden;
+    }
+
+    .host-card.speaking-a .wave,
+    .host-card.speaking-b .wave {
+      visibility: visible;
+    }
+
+    .wave span {
+      display: block;
+      width: 3px;
+      height: 5px;
+      background: #fde047;
+      border-radius: 2px;
+      animation: eq 0.6s infinite ease-in-out alternate;
+    }
+
+    .wave span:nth-child(2) { animation-delay: 0.15s; }
+    .wave span:nth-child(3) { animation-delay: 0.3s; }
+    .wave span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes eq {
+      from { height: 3px; }
+      to { height: 12px; }
+    }
+
+    /* 会話ログ（字幕エリア） */
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .bubble {
+      max-width: 88%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.89rem;
+      line-height: 1.5;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bubble.a {
+      align-self: flex-start;
+      background: var(--speakerA-bg);
+      border-left: 4px solid var(--speakerA);
+    }
+
+    .bubble.b {
+      align-self: flex-end;
+      background: var(--speakerB-bg);
+      border-right: 4px solid var(--speakerB);
+    }
+
+    .bubble.system {
+      align-self: center;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      text-align: center;
+    }
+
+    .bubble-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .bubble.a .bubble-name { color: var(--speakerA); }
+    .bubble.b .bubble-name { color: var(--speakerB); }
+
+    .btn-inline-play {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      align-self: center;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.3);
+    }
+
+    /* プレイリスト一覧（ブース下部） */
+    .playlist-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .playlist-head {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .playlist-items {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .playlist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .playlist-row.current {
+      background: #ecfdf5;
+      border-color: var(--green);
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .playlist-row-title {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .app-disclaimer {
+      text-align: center;
+      font-size: 0.68rem;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin-top: 10px;
+      padding: 0 8px;
+    }
+
+    /* 下部固定 プレイヤーバー */
+    .player-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 2px solid #cbd5e1;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+      z-index: 40;
+      display: none;
+    }
+
+    .player-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 8px 12px 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #16a34a, #065f46);
+      transition: width 0.18s linear;
+    }
+
+    .player-controls {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto auto;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-ctrl {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-ctrl:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-ctrl.primary {
+      background: linear-gradient(135deg, #15803d 0%, #166534 100%);
+      border-color: #166534;
+      color: #fff;
+      font-size: 0.86rem;
+      padding: 10px 12px;
+    }
+
+    .btn-ctrl.active-toggle {
+      background: #dcfce7;
+      border-color: #15803d;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>🌲 モリラジ</h1>
+      <span class="brand-sub">森林・林業AIラジオ</span>
+      <span class="ver-tag">v1.0</span>
+    </div>
+    <button type="button" class="btn-header" id="btn-voice-toggle">🔊 音声ON</button>
+  </div>
+  <div class="status-bar">
+    <div class="listener-text">
+      <span>🎧 本日の再生数：</span>
+      <span class="listener-num" id="play-count-num">-</span>
+      <span>回</span>
+    </div>
+    <span class="onair-pill" id="onair-badge">STANDBY</span>
+  </div>
+</header>
+
+<main>
+  <!-- 未設定時のデモ確認バナー（GAS_API_URL設定後は自動非表示） -->
+  <div class="demo-banner" id="demo-banner">
+    <div class="demo-banner-row">
+      <span>🔧 GAS URLが未設定です。本番接続前にUIを触って確認できます。</span>
+      <button type="button" class="btn-demo" id="btn-load-demo">🧪 デモデータで試す</button>
+    </div>
+  </div>
+
+  <!-- ロビー画面（検索＋ニュース一覧） -->
+  <section id="lobby-section">
+    <!-- Google検索風 検索カード -->
+    <div class="card search-card">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          maxlength="60"
+          autocomplete="off"
+          placeholder="例：スマート林業 ドローン（スペースでAND検索可）"
+        >
+        <button type="button" class="btn-clear-search" id="btn-clear-search" aria-label="検索をクリア">✕</button>
+        <button type="button" class="btn-search-go" id="btn-search-go">検索</button>
+      </div>
+      <div class="search-note">
+        <span>毎朝6時に最大30本を収録・直近7日分を横断検索</span>
+        <span id="search-hit-info"></span>
+      </div>
+
+      <!-- リスナーの検索から自動生成される人気ワードチップ（固定なし） -->
+      <div class="hot-chips-area" id="hot-chips-area">
+        <div class="hot-chips-label">🔥 よく検索されているキーワード</div>
+        <div class="hot-chips-list" id="hot-chips-list"></div>
+      </div>
+    </div>
+
+    <!-- 表示期間切替（検索中は自動で7日間横断に切替） -->
+    <div class="period-bar" id="period-bar">
+      <button type="button" class="period-btn active" id="btn-period-today" data-period="today">
+        📅 今日の新着（0本）
+      </button>
+      <button type="button" class="period-btn" id="btn-period-week" data-period="week">
+        📚 直近7日間（0本）
+      </button>
+    </div>
+
+    <!-- ニュース一覧カード -->
+    <div class="card">
+      <div class="section-head">
+        <h2 id="list-heading">🌲 今日の林業ニュース</h2>
+        <div class="head-actions">
+          <span class="news-updated" id="news-updated"></span>
+          <button type="button" class="btn-refresh" id="btn-refresh">🔄 更新</button>
+        </div>
+      </div>
+
+      <!-- 一気聴きボタン（検索結果にも連動） -->
+      <button type="button" class="btn-digest-banner" id="btn-play-all" style="display:none;">
+        <div class="digest-left">
+          <div class="digest-main-text" id="play-all-title">📻 今日のニュースを一気聴き</div>
+          <div class="digest-sub-text" id="play-all-sub">森さん＆林さんがノンストップで掛け合い解説</div>
+        </div>
+        <span class="digest-pill">▶ 一気聴き</span>
+      </button>
+
+      <div class="news-list" id="news-list">
+        <div class="news-empty">📡 収録済みニュースを読み込んでいます...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ラジオブース画面 -->
+  <section id="studio-section">
+    <div class="card">
+      <div class="studio-top">
+        <div class="studio-title-wrap">
+          <span class="studio-queue-badge" id="studio-queue-badge">📻 1 / 1本目</span>
+          <div class="studio-topic-label" id="studio-topic-title">ニュース見出し</div>
+          <div class="studio-source-row">
+            <span id="studio-meta-text"></span>
+            <a id="studio-source-link" class="studio-source-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+              📰 元記事を見る ↗
+            </a>
+          </div>
+        </div>
+        <button type="button" class="btn-back" id="btn-back-lobby">◀ 一覧へ</button>
+      </div>
+
+      <div class="stage">
+        <div class="host-card" id="host-a">
+          <div class="host-avatar">🌲</div>
+          <div class="host-name">森さん</div>
+          <div class="host-role">ベテラン林業解説</div>
+          <div class="wave"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="host-card" id="host-b">
+          <div class="host-avatar">🎙️</div>
+          <div class="host-name">林さん</div>
+          <div class="host-role">林業ラジオ進行</div>
+          <div class="wave"><span></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <div class="chat-log" id="chat-log"></div>
+
+      <!-- 再生キュー一覧 -->
+      <div class="playlist-box" id="playlist-box" style="display:none;">
+        <div class="playlist-head" id="playlist-head">📋 再生リスト</div>
+        <div class="playlist-items" id="playlist-items"></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="app-disclaimer">
+    ※AIによるトーク生成のため、事実と異なる表現が含まれる場合があります。詳細は元記事をご確認ください。
+  </p>
+</main>
+
+<!-- 下部固定 プレイヤーバー（ラジオブース表示時のみ表示） -->
+<div class="player-dock" id="player-dock">
+  <div class="player-inner">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+    <div class="player-controls">
+      <button type="button" class="btn-ctrl" id="btn-prev">⏮ 前</button>
+      <button type="button" class="btn-ctrl primary" id="btn-play-pause">⏸ 一時停止</button>
+      <button type="button" class="btn-ctrl" id="btn-next">次 ⏭</button>
+      <button type="button" class="btn-ctrl" id="btn-speed">1.0x</button>
+      <button type="button" class="btn-ctrl active-toggle" id="btn-autoplay" title="連続再生のON/OFF">🔁 連続</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================
+  // ★ デプロイしたGASのウェブアプリURLをここに貼り付け
+  // =========================================================
+  const GAS_API_URL = "ここにGASのウェブアプリURLを貼り付け";
+
+  const PREF_KEY = "moriraji_prefs_v10";
+  const SPEED_STEPS = [1.0, 1.25, 1.5];
+  const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+  // 端末音声フォールバック用の林業読み辞書
+  const LOCAL_PRONUNCIATION_MAP = [
+    ["森林環境譲与税", "しんりんかんきょうじょうよぜい"],
+    ["特用林産物", "とくようりんさんぶつ"],
+    ["原木しいたけ", "げんぼくしいたけ"],
+    ["森林小班", "しんりんしょうはん"],
+    ["林小班", "りんしょうはん"],
+    ["胸高直径", "きょうこうちょっけい"],
+    ["立木", "りゅうぼく"],
+    ["間伐", "かんばつ"],
+    ["皆伐", "かいばつ"],
+    ["択伐", "たくばつ"],
+    ["材積", "ざいせき"],
+    ["造材", "ぞうざい"],
+    ["集材", "しゅうざい"],
+    ["搬出", "はんしゅつ"],
+    ["路網", "ろもう"],
+    ["治山", "ちさん"],
+    ["保安林", "ほあんりん"],
+    ["LiDAR", "ライダー"],
+    ["CLT", "シーエルティー"],
+    ["UAV", "ユーエーブイ"],
+    ["GIS", "ジーアイエス"],
+    ["DBH", "ディービーエイチ"],
+    ["㎥", "りゅうべい"]
+  ];
+
+  // =========================================================
+  // 状態管理
+  // =========================================================
+  let isDemoMode = false;
+  let allEpisodes = [];
+  let todayStr = "";
+  let hotKeywords = []; // [{ word: "ドローン", count: 8 }, ...]
+  let currentPeriod = "today"; // "today" | "week"
+  let currentQuery = "";
+  let filteredEpisodes = [];
+
+  // 再生セッション管理
+  let playQueue = [];
+  let currentQueueIdx = -1;
+  let autoPlayNext = true;
+  let playbackSpeed = 1.0;
+  let voiceEnabled = true;
+  let playSessionSeq = 0;
+
+  // エピソード音声キャッシュ { epId: { epData, blobUrl } }
+  const episodeCache = {};
+  const episodeFetchPromises = {};
+
+  // 検索ログ送信の重複・連打防止
+  let searchDebounceTimer = null;
+  let lastLoggedSearchKey = "";
+
+  // AIリアル音声プレイヤー
+  const aiAudio = new Audio();
+  aiAudio.preload = "auto";
+  aiAudio.playsInline = true;
+  aiAudio.volume = 1.0;
+  let aiAudioUnlocked = false;
+  let activeAiClip = null;
+  let isBroadcasting = false;
+  let isPaused = false;
+
+  // 端末音声フォールバック用
+  let fallbackQueue = [];
+  let fallbackIdx = 0;
+  let fallbackTimer = null;
+  let isFallbackPlaying = false;
+
+  // =========================================================
+  // 初期化
+  // =========================================================
+  window.addEventListener("DOMContentLoaded", () => {
+    loadPrefs();
+    setupEvents();
+    setupAiAudioEvents();
+    updateSpeedButtonUI();
+    updateAutoplayButtonUI();
+
+    if (!isGasUrlConfigured()) {
+      document.getElementById("demo-banner").style.display = "block";
+      document.getElementById("news-list").innerHTML =
+        '<div class="news-empty">GASのウェブアプリURLが未設定です。<br>上の「🧪 デモデータで試す」ボタンからUIをすぐ体験できます。</div>';
+      return;
+    }
+
+    fetchInitialData();
+  });
+
+  function isGasUrlConfigured() {
+    return /^https:\/\/script\.google\.com\/macros\/s\/.+/.test(GAS_API_URL);
+  }
+
+  function loadPrefs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+      if (saved) {
+        if (SPEED_STEPS.includes(saved.playbackSpeed)) playbackSpeed = saved.playbackSpeed;
+      }
+    } catch (e) {}
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(PREF_KEY, JSON.stringify({ playbackSpeed }));
+    } catch (e) {}
+  }
+
+  // =========================================================
+  // iOS Safari 音声アンロック & PCM自動音量アップ付きWAV変換
+  // =========================================================
+  function unlockAllAudio() {
+    if (!voiceEnabled) return;
+    if ("speechSynthesis" in window) {
+      try {
+        const u = new SpeechSynthesisUtterance("");
+        u.volume = 0;
+        u.lang = "ja-JP";
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    if (!aiAudioUnlocked) {
+      try {
+        aiAudio.src = SILENT_WAV_DATA_URI;
+        const p = aiAudio.play();
+        if (p && p.then) {
+          p.then(() => {
+            aiAudio.pause();
+            aiAudio.currentTime = 0;
+            aiAudioUnlocked = true;
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+  }
+
+  function boostPcm16Bytes(rawBytes) {
+    const sampleCount = Math.floor(rawBytes.length / 2);
+    if (sampleCount === 0) return rawBytes;
+
+    const srcView = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
+    let maxAbs = 0;
+    for (let i = 0; i < sampleCount; i++) {
+      const a = Math.abs(srcView.getInt16(i * 2, true));
+      if (a > maxAbs) maxAbs = a;
+    }
+    if (maxAbs < 100) return rawBytes;
+
+    const outBytes = new Uint8Array(rawBytes.length);
+    const dstView = new DataView(outBytes.buffer);
+    const gain = Math.min(2.2, 30500 / maxAbs);
+
+    for (let i = 0; i < sampleCount; i++) {
+      const s = srcView.getInt16(i * 2, true);
+      const clamped = Math.max(-32767, Math.min(32767, Math.round(s * gain)));
+      dstView.setInt16(i * 2, clamped, true);
+    }
+    return outBytes;
+  }
+
+  function audioPayloadToBlobUrl(audioObj) {
+    if (!audioObj || !audioObj.data) return null;
+    const mime = String(audioObj.mimeType || "audio/L16;codec=pcm;rate=24000");
+    const binStr = atob(audioObj.data);
+    const rawBytes = new Uint8Array(binStr.length);
+    for (let i = 0; i < binStr.length; i++) rawBytes[i] = binStr.charCodeAt(i);
+
+    if (/wav|mpeg|mp3|ogg|mp4|aac/i.test(mime)) {
+      return URL.createObjectURL(new Blob([rawBytes], { type: mime.split(";")[0] }));
+    }
+
+    const bytes = boostPcm16Bytes(rawBytes);
+    const rateMatch = mime.match(/rate=(\d+)/i);
+    const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+    const numChannels = 1;
+    const bitsPerSample = 16;
+    const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+    const blockAlign = numChannels * (bitsPerSample / 8);
+
+    const wavBuffer = new ArrayBuffer(44 + bytes.length);
+    const view = new DataView(wavBuffer);
+    const writeStr = (offset, s) => {
+      for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+    };
+
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + bytes.length, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, byteRate, true);
+    view.setUint16(32, blockAlign, true);
+    view.setUint16(34, bitsPerSample, true);
+    writeStr(36, "data");
+    view.setUint32(40, bytes.length, true);
+
+    new Uint8Array(wavBuffer, 44).set(bytes);
+    return URL.createObjectURL(new Blob([wavBuffer], { type: "audio/wav" }));
+  }
+
+  // =========================================================
+  // 初期データ取得（7日分インデックス・本日の再生数・人気検索ワード）
+  // =========================================================
+  async function fetchInitialData() {
+    const refreshBtn = document.getElementById("btn-refresh");
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "取得中...";
+
+    if (allEpisodes.length === 0) {
+      document.getElementById("news-list").innerHTML =
+        '<div class="news-empty">📡 収録済みの林業ニュースを読み込んでいます...</div>';
+    }
+
+    try {
+      const res = await fetch(GAS_API_URL + "?action=init&t=" + Date.now());
+      const data = await res.json();
+
+      if (data && data.ok) {
+        todayStr = data.todayStr || "";
+        allEpisodes = Array.isArray(data.episodes) ? data.episodes : [];
+        hotKeywords = Array.isArray(data.hotKeywords) ? data.hotKeywords : [];
+        updatePlayCountUI(data.todayPlays || 0);
+
+        if (data.updatedAt) {
+          document.getElementById("news-updated").textContent = data.updatedAt + " 収録";
+        }
+
+        // 朝6時前などで当日分がまだ0本の場合は自動で「直近7日間」を表示
+        const todayCount = allEpisodes.filter(ep => ep.date === todayStr).length;
+        if (todayCount === 0 && allEpisodes.length > 0) {
+          currentPeriod = "week";
+        }
+        updatePeriodButtonsUI();
+        renderHotChips();
+        applyFilterAndRender();
+      } else {
+        document.getElementById("news-list").innerHTML =
+          '<div class="news-empty">データの読み込みに失敗しました。「🔄 更新」をお試しください。</div>';
+      }
+    } catch (e) {
+      console.warn("Init fetch error:", e);
+      document.getElementById("news-list").innerHTML =
+        '<div class="news-empty">通信エラーが発生しました。少し待ってから「🔄 更新」をお試しください。</div>';
+    } finally {
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "🔄 更新";
+    }
+  }
+
+  function updatePlayCountUI(count) {
+    document.getElementById("play-count-num").textContent = Number(count || 0).toLocaleString();
+  }
+
+  // =========================================================
+  // 検索・フィルタ・人気キーワードチップ
+  // =========================================================
+  function tokenizeQuery(raw) {
+    return String(raw || "")
+      .replace(/ /g, " ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function renderHotChips() {
+    const area = document.getElementById("hot-chips-area");
+    const list = document.getElementById("hot-chips-list");
+
+    if (!hotKeywords || hotKeywords.length === 0) {
+      area.style.display = "none";
+      return;
+    }
+
+    const activeTokens = tokenizeQuery(currentQuery).map(w => w.toLowerCase());
+    area.style.display = "block";
+    list.innerHTML = "";
+
+    hotKeywords.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "hot-chip" + (activeTokens.includes(item.word.toLowerCase()) ? " active" : "");
+      btn.innerHTML = `<span>#${escapeHtml(item.word)}</span><span class="hot-chip-count">${item.count}</span>`;
+      btn.addEventListener("click", () => {
+        const input = document.getElementById("search-input");
+        // 既に同じワード単体が入力中ならクリア、そうでなければセット
+        if (input.value.trim().toLowerCase() === item.word.toLowerCase()) {
+          input.value = "";
+          currentQuery = "";
+        } else {
+          input.value = item.word;
+          currentQuery = item.word;
+        }
+        updateClearButtonUI();
+        applyFilterAndRender();
+        if (currentQuery) {
+          recordSearchKeywordsIfHit(currentQuery);
+        }
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function updatePeriodButtonsUI() {
+    const todayCount = allEpisodes.filter(ep => ep.date === todayStr).length;
+    const weekCount = allEpisodes.length;
+
+    const btnToday = document.getElementById("btn-period-today");
+    const btnWeek = document.getElementById("btn-period-week");
+    btnToday.textContent = `📅 今日の新着（${todayCount}本）`;
+    btnWeek.textContent = `📚 直近7日間（${weekCount}本）`;
+
+    btnToday.classList.toggle("active", currentPeriod === "today");
+    btnWeek.classList.toggle("active", currentPeriod === "week");
+  }
+
+  function updateClearButtonUI() {
+    document.getElementById("btn-clear-search").style.display = currentQuery ? "inline-block" : "none";
+  }
+
+  function applyFilterAndRender() {
+    const tokens = tokenizeQuery(currentQuery);
+    const isSearching = tokens.length > 0;
+
+    // 検索中は期間タブを隠して7日分すべてから横断検索
+    document.getElementById("period-bar").style.display = isSearching ? "none" : "grid";
+
+    if (isSearching) {
+      const lowerTokens = tokens.map(t => t.toLowerCase());
+      filteredEpisodes = allEpisodes.filter(ep => {
+        const hay = String(ep.searchText || (ep.title + " " + ep.source)).toLowerCase();
+        return lowerTokens.every(tok => hay.includes(tok));
+      });
+      document.getElementById("list-heading").textContent = `🔍 「${tokens.join(" ")}」の検索結果`;
+      document.getElementById("search-hit-info").textContent = `${filteredEpisodes.length}本ヒット（7日分対象）`;
+    } else {
+      filteredEpisodes = currentPeriod === "today"
+        ? allEpisodes.filter(ep => ep.date === todayStr)
+        : allEpisodes.slice();
+      document.getElementById("list-heading").textContent =
+        currentPeriod === "today" ? "🌲 今日の新着ニュース" : "📚 直近7日間の収録ニュース";
+      document.getElementById("search-hit-info").textContent = "";
+    }
+
+    renderHotChips();
+    renderPlayAllBanner(isSearching, tokens);
+    renderNewsList(tokens);
+  }
+
+  function renderPlayAllBanner(isSearching, tokens) {
+    const btn = document.getElementById("btn-play-all");
+    if (filteredEpisodes.length === 0) {
+      btn.style.display = "none";
+      return;
+    }
+
+    btn.style.display = "flex";
+    const titleEl = document.getElementById("play-all-title");
+    const subEl = document.getElementById("play-all-sub");
+
+    if (isSearching) {
+      titleEl.textContent = `📻 「${tokens.join(" ")}」の${filteredEpisodes.length}本を一気聴き`;
+      subEl.textContent = "ヒットしたニュースだけをノンストップで連続再生";
+    } else if (currentPeriod === "today") {
+      titleEl.textContent = `📻 今日の新着（全${filteredEpisodes.length}本）を一気聴き`;
+      subEl.textContent = "森さん＆林さんが毎朝収録したニュースを連続再生";
+    } else {
+      titleEl.textContent = `📻 直近7日間（全${filteredEpisodes.length}本）を一気聴き`;
+      subEl.textContent = "新しいニュースから順にノンストップ連続再生";
+    }
+  }
+
+  function highlightMatches(text, tokens) {
+    let html = escapeHtml(text);
+    if (!tokens || tokens.length === 0) return html;
+    tokens.forEach(tok => {
+      if (!tok) return;
+      const escaped = escapeRegExp(escapeHtml(tok));
+      html = html.replace(new RegExp(`(${escaped})`, "gi"), "<mark>$1</mark>");
+    });
+    return html;
+  }
+
+  function renderNewsList(tokens) {
+    const listEl = document.getElementById("news-list");
+
+    if (allEpisodes.length === 0) {
+      listEl.innerHTML =
+        '<div class="news-empty">まだ収録済みのニュースがありません。<br>朝6時の自動収録をお待ちいただくか、GAS側で収録を実行してください。</div>';
+      return;
+    }
+
+    if (filteredEpisodes.length === 0) {
+      if (tokens.length > 0) {
+        listEl.innerHTML =
+          '<div class="news-empty">該当するニュースが見つかりませんでした。<br>別のキーワードや単語数を減らしてお試しください。</div>';
+      } else {
+        listEl.innerHTML =
+          '<div class="news-empty">本日の新着ニュースはまだ収録されていません。<br>「📚 直近7日間」タブから過去の放送を聴くことができます。</div>';
+      }
+      return;
+    }
+
+    listEl.innerHTML = "";
+    filteredEpisodes.forEach((ep, idx) => {
+      const isToday = ep.date === todayStr;
+      const card = document.createElement("div");
+      card.className = "news-card";
+      card.innerHTML = `
+        <div class="news-meta">
+          <div class="news-meta-left">
+            <span class="date-badge ${isToday ? "" : "archive"}">${isToday ? "今日" : escapeHtml(ep.dateShort || ep.date)}</span>
+            <span class="news-source">${escapeHtml(ep.source || "ニュース")}</span>
+          </div>
+          <span>${escapeHtml(ep.dateLabel || "")}</span>
+        </div>
+        <div class="news-title">${highlightMatches(ep.title, tokens)}</div>
+        <div class="news-footer">
+          <button type="button" class="btn-listen-news">▶ このニュースを聴く</button>
+          ${ep.link ? `<a class="news-ext-link" href="${escapeAttr(ep.link)}" target="_blank" rel="noopener noreferrer">元記事 ↗</a>` : ""}
+        </div>
+      `;
+      card.querySelector(".btn-listen-news").addEventListener("click", () => {
+        startPlaybackQueue(filteredEpisodes.slice(), idx, false);
+      });
+      listEl.appendChild(card);
+    });
+  }
+
+  // =========================================================
+  // 検索キーワードの自動収集（ヒット1件以上のときのみGASへ送信）
+  // =========================================================
+  function recordSearchKeywordsIfHit(query) {
+    const tokens = tokenizeQuery(query);
+    if (tokens.length === 0 || filteredEpisodes.length === 0) return;
+
+    const validWords = tokens
+      .map(w => w.replace(/[!"#$%&'()*+,./:;<=>?@[\\\]^_`{|}~。、！？「」『』（）]/g, "").trim())
+      .filter(w => w.length >= 2 && w.length <= 12);
+
+    if (validWords.length === 0) return;
+
+    const key = validWords.slice().sort().join("|").toLowerCase();
+    if (key === lastLoggedSearchKey) return;
+    lastLoggedSearchKey = key;
+
+    sendGaEvent("search_news", { search_term: validWords.join(" "), hits: filteredEpisodes.length });
+
+    // デモモード時はローカル上でチップ反映を体験
+    if (isDemoMode) {
+      validWords.forEach(w => {
+        const found = hotKeywords.find(k => k.word.toLowerCase() === w.toLowerCase());
+        if (found) found.count += 1;
+        else hotKeywords.push({ word: w, count: 1 });
+      });
+      hotKeywords.sort((a, b) => b.count - a.count);
+      hotKeywords = hotKeywords.slice(0, 10);
+      renderHotChips();
+      return;
+    }
+
+    postToGas({ mode: "search", words: validWords }).then(data => {
+      if (data && Array.isArray(data.hotKeywords)) {
+        hotKeywords = data.hotKeywords;
+        renderHotChips();
+      }
+    }).catch(() => {});
+  }
+
+  // =========================================================
+  // エピソード取得・先読み・シームレス連続再生
+  // =========================================================
+  async function loadEpisodeEntry(epId) {
+    if (episodeCache[epId]) return episodeCache[epId];
+    if (episodeFetchPromises[epId]) return episodeFetchPromises[epId];
+
+    episodeFetchPromises[epId] = (async () => {
+      const res = await fetch(GAS_API_URL + "?action=episode&id=" + encodeURIComponent(epId) + "&t=" + Date.now());
+      const data = await res.json();
+      if (!data || !data.ok || !data.episode) return null;
+
+      const epData = data.episode;
+      const blobUrl = epData.audio ? audioPayloadToBlobUrl(epData.audio) : null;
+      const entry = { epData, blobUrl };
+      episodeCache[epId] = entry;
+      return entry;
+    })().finally(() => {
+      delete episodeFetchPromises[epId];
+    });
+
+    return episodeFetchPromises[epId];
+  }
+
+  function prefetchEpisode(idx) {
+    if (idx < 0 || idx >= playQueue.length) return;
+    const ep = playQueue[idx];
+    if (!ep || episodeCache[ep.id] || episodeFetchPromises[ep.id]) return;
+    loadEpisodeEntry(ep.id).catch(() => {});
+  }
+
+  async function startPlaybackQueue(queue, startIdx, enableAutoPlay) {
+    if (!queue || queue.length === 0) return;
+
+    unlockAllAudio();
+    const sessionId = ++playSessionSeq;
+    playQueue = queue;
+    currentQueueIdx = startIdx;
+    autoPlayNext = Boolean(enableAutoPlay);
+    updateAutoplayButtonUI();
+
+    showStudioView();
+    renderPlaylistBox();
+    await playQueueAt(sessionId, startIdx);
+  }
+
+  async function playQueueAt(sessionId, idx) {
+    if (sessionId !== playSessionSeq) return;
+    if (idx < 0 || idx >= playQueue.length) return;
+
+    stopAllAudio();
+    activeAiClip = null;
+    currentQueueIdx = idx;
+    const ep = playQueue[idx];
+
+    document.getElementById("chat-log").innerHTML = "";
+    document.getElementById("studio-queue-badge").textContent =
+      `📻 ${idx + 1} / ${playQueue.length}本目`;
+    document.getElementById("studio-topic-title").textContent = ep.title;
+    document.getElementById("studio-meta-text").textContent =
+      `${ep.source || "ニュース"}（${ep.dateLabel || ep.date}）`;
+
+    const linkEl = document.getElementById("studio-source-link");
+    if (ep.link) {
+      linkEl.href = ep.link;
+      linkEl.style.display = "inline-block";
+    } else {
+      linkEl.style.display = "none";
+    }
+
+    updatePlayerControlsUI();
+    renderPlaylistBox();
+    setProgressPercent(0);
+
+    const loadingEl = episodeCache[ep.id]
+      ? null
+      : appendSystemNotice("📡 収録済み音声を読み込んでいます...");
+
+    try {
+      const entry = await loadEpisodeEntry(ep.id);
+      if (loadingEl) loadingEl.remove();
+      if (sessionId !== playSessionSeq) return;
+
+      if (!entry || !entry.epData || !entry.epData.lines || entry.epData.lines.length === 0) {
+        appendSystemNotice("⚠️ 音声データの読み込みに失敗しました。");
+        updatePlayerControlsUI();
+        return;
+      }
+
+      // 再生数（延べ数）カウント＆GA4イベント送信
+      recordPlayCount(ep);
+
+      // 次の1本を裏で先読み開始（途切れ防止）
+      if (idx + 1 < playQueue.length) {
+        prefetchEpisode(idx + 1);
+      }
+
+      if (entry.blobUrl) {
+        startAiAudioClip(sessionId, entry.blobUrl, entry.epData.lines);
+      } else {
+        if (entry.epData.ttsError && !isDemoMode) {
+          appendSystemNotice("ℹ️ AI音声が未収録のため端末音声で再生しています");
+        }
+        startFallbackPlayback(sessionId, entry.epData.lines);
+      }
+    } catch (err) {
+      if (loadingEl) loadingEl.remove();
+      if (sessionId !== playSessionSeq) return;
+      appendSystemNotice("⚠️ 通信エラーで再生できませんでした。");
+      updatePlayerControlsUI();
+    }
+  }
+
+  function recordPlayCount(ep) {
+    sendGaEvent("play_episode", {
+      episode_id: ep.id,
+      autoplay: autoPlayNext ? "1" : "0",
+      demo: isDemoMode ? "1" : "0"
+    });
+
+    if (isDemoMode) {
+      const cur = parseInt(document.getElementById("play-count-num").textContent.replace(/,/g, "") || "0", 10);
+      updatePlayCountUI(cur + 1);
+      return;
+    }
+
+    postToGas({ mode: "play", id: ep.id }).then(data => {
+      if (data && typeof data.todayPlays === "number") {
+        updatePlayCountUI(data.todayPlays);
+      }
+    }).catch(() => {});
+  }
+
+  // =========================================================
+  // AIリアル音声再生＆字幕同期
+  // =========================================================
+  function setupAiAudioEvents() {
+    aiAudio.addEventListener("loadedmetadata", () => {
+      aiAudio.playbackRate = playbackSpeed;
+    });
+
+    aiAudio.addEventListener("timeupdate", () => {
+      if (!activeAiClip || !isFinite(aiAudio.duration) || aiAudio.duration <= 0) return;
+      const progress = Math.min(0.999, Math.max(0, aiAudio.currentTime / aiAudio.duration));
+      setProgressPercent(progress * 100);
+      syncAiSubtitles(progress);
+    });
+
+    aiAudio.addEventListener("ended", () => {
+      if (!activeAiClip) return;
+      const endedSession = activeAiClip.sessionId;
+      setProgressPercent(100);
+      syncAiSubtitles(1.0);
+      handleEpisodeFinished(endedSession);
+    });
+
+    aiAudio.addEventListener("error", () => {
+      if (!activeAiClip) return;
+      isBroadcasting = false;
+      isPaused = false;
+      highlightSpeaker(null);
+      setOnAir(false);
+      updatePlayerControlsUI();
+    });
+  }
+
+  function buildLineRatios(lines) {
+    const weights = lines.map(l => Math.max(12, String(l.text || "").length) + 8);
+    const total = weights.reduce((a, b) => a + b, 0) || 1;
+    let acc = 0;
+    return weights.map(w => {
+      const start = acc / total;
+      acc += w;
+      return { start, end: acc / total };
+    });
+  }
+
+  function syncAiSubtitles(progress) {
+    if (!activeAiClip) return;
+    const { lines, ratios } = activeAiClip;
+
+    let activeIdx = lines.length - 1;
+    for (let i = 0; i < ratios.length; i++) {
+      if (progress < ratios[i].end) {
+        activeIdx = i;
+        break;
+      }
+    }
+
+    while (activeAiClip.shownCount <= activeIdx && activeAiClip.shownCount < lines.length) {
+      const line = lines[activeAiClip.shownCount];
+      appendBubble(line.speaker, line.text);
+      activeAiClip.shownCount++;
+    }
+
+    if (progress < 1.0 && lines[activeIdx]) {
+      highlightSpeaker(lines[activeIdx].speaker);
+    }
+  }
+
+  function startAiAudioClip(sessionId, blobUrl, lines) {
+    stopAllAudio();
+    activeAiClip = {
+      sessionId: sessionId,
+      lines: lines,
+      ratios: buildLineRatios(lines),
+      shownCount: 0
+    };
+
+    syncAiSubtitles(0);
+
+    aiAudio.src = blobUrl;
+    aiAudio.currentTime = 0;
+    aiAudio.volume = 1.0;
+    aiAudio.muted = !voiceEnabled;
+    aiAudio.playbackRate = playbackSpeed;
+    isBroadcasting = true;
+    isPaused = false;
+    setOnAir(true);
+    updatePlayerControlsUI();
+
+    const playPromise = aiAudio.play();
+    if (playPromise && playPromise.then) {
+      playPromise.then(() => {
+        aiAudio.playbackRate = playbackSpeed;
+      }).catch(() => {
+        isBroadcasting = false;
+        isPaused = true;
+        setOnAir(false);
+        updatePlayerControlsUI();
+
+        const log = document.getElementById("chat-log");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-inline-play";
+        btn.textContent = "▶ タップしてAIラジオ音声を再生";
+        btn.addEventListener("click", () => {
+          btn.remove();
+          aiAudio.muted = !voiceEnabled;
+          aiAudio.playbackRate = playbackSpeed;
+          isBroadcasting = true;
+          isPaused = false;
+          setOnAir(true);
+          updatePlayerControlsUI();
+          aiAudio.play().catch(() => {
+            isBroadcasting = false;
+            setOnAir(false);
+            updatePlayerControlsUI();
+          });
+        });
+        log.appendChild(btn);
+        log.scrollTop = log.scrollHeight;
+      });
+    }
+  }
+
+  // =========================================================
+  // 端末音声フォールバック（デモモード時・TTS未収録時）
+  // =========================================================
+  function startFallbackPlayback(sessionId, lines) {
+    stopAllAudio();
+    fallbackQueue = lines;
+    fallbackIdx = 0;
+    isFallbackPlaying = true;
+    isBroadcasting = true;
+    isPaused = false;
+    setOnAir(true);
+    updatePlayerControlsUI();
+    playFallbackAt(sessionId, 0);
+  }
+
+  function playFallbackAt(sessionId, idx) {
+    if (!isFallbackPlaying || sessionId !== playSessionSeq) return;
+    if (idx >= fallbackQueue.length) {
+      isFallbackPlaying = false;
+      setProgressPercent(100);
+      handleEpisodeFinished(sessionId);
+      return;
+    }
+
+    const item = fallbackQueue[idx];
+    appendBubble(item.speaker, item.text);
+    highlightSpeaker(item.speaker);
+    setProgressPercent(((idx + 0.5) / fallbackQueue.length) * 100);
+    fallbackIdx = idx + 1;
+
+    if (voiceEnabled && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      let readText = item.text;
+      LOCAL_PRONUNCIATION_MAP.forEach(([k, v]) => { readText = readText.split(k).join(v); });
+      const uttr = new SpeechSynthesisUtterance(readText);
+      uttr.lang = "ja-JP";
+      uttr.rate = playbackSpeed;
+      uttr.pitch = item.speaker === "A" ? 0.78 : 1.12;
+
+      let done = false;
+      const next = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(fallbackTimer);
+        if (isFallbackPlaying && !isPaused && sessionId === playSessionSeq) {
+          fallbackTimer = setTimeout(() => playFallbackAt(sessionId, fallbackIdx), 280);
+        }
+      };
+      uttr.onend = next;
+      uttr.onerror = next;
+      fallbackTimer = setTimeout(next, Math.max(4000, readText.length * 230 + 2500));
+      window.speechSynthesis.speak(uttr);
+    } else {
+      const waitMs = Math.max(1500, Math.min(3600, (item.text.length * 60) / playbackSpeed));
+      fallbackTimer = setTimeout(() => playFallbackAt(sessionId, fallbackIdx), waitMs);
+    }
+  }
+
+  function handleEpisodeFinished(sessionId) {
+    if (sessionId !== playSessionSeq) return;
+
+    if (autoPlayNext && currentQueueIdx + 1 < playQueue.length) {
+      appendSystemNotice("📻 次のニュースへ移ります...");
+      setTimeout(() => {
+        if (sessionId === playSessionSeq) {
+          playQueueAt(sessionId, currentQueueIdx + 1);
+        }
+      }, 650);
+      return;
+    }
+
+    isBroadcasting = false;
+    isPaused = false;
+    highlightSpeaker(null);
+    setOnAir(false);
+    updatePlayerControlsUI();
+
+    if (autoPlayNext && currentQueueIdx + 1 >= playQueue.length) {
+      appendSystemNotice(`✅ 全${playQueue.length}本の放送が完了しました！`);
+    } else {
+      appendSystemNotice("📻 放送終了！下の「次 ⏭」または一覧から他のニュースもどうぞ");
+    }
+  }
+
+  function togglePlayPause() {
+    if (activeAiClip && aiAudio.src) {
+      if (isBroadcasting && !isPaused) {
+        aiAudio.pause();
+        isPaused = true;
+        setOnAir(false);
+        highlightSpeaker(null);
+      } else if (isPaused) {
+        aiAudio.playbackRate = playbackSpeed;
+        aiAudio.play().catch(() => {});
+        isBroadcasting = true;
+        isPaused = false;
+        setOnAir(true);
+      } else {
+        // 終了後に再度押した場合は最初から再生
+        playQueueAt(playSessionSeq, currentQueueIdx);
+        return;
+      }
+      updatePlayerControlsUI();
+      return;
+    }
+
+    if (isFallbackPlaying) {
+      if (!isPaused) {
+        isPaused = true;
+        clearTimeout(fallbackTimer);
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        setOnAir(false);
+        highlightSpeaker(null);
+      } else {
+        isPaused = false;
+        setOnAir(true);
+        playFallbackAt(playSessionSeq, Math.max(0, fallbackIdx - 1));
+      }
+      updatePlayerControlsUI();
+      return;
+    }
+
+    if (currentQueueIdx >= 0 && currentQueueIdx < playQueue.length) {
+      playQueueAt(playSessionSeq, currentQueueIdx);
+    }
+  }
+
+  function stopAllAudio() {
+    clearTimeout(fallbackTimer);
+    isFallbackPlaying = false;
+    isBroadcasting = false;
+    isPaused = false;
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    aiAudio.pause();
+    highlightSpeaker(null);
+    setOnAir(false);
+  }
+
+  // =========================================================
+  // イベント設定
+  // =========================================================
+  function setupEvents() {
+    // 音声ON/OFF
+    document.getElementById("btn-voice-toggle").addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById("btn-voice-toggle");
+      btn.textContent = voiceEnabled ? "🔊 音声ON" : "🔇 字幕のみ";
+      btn.classList.toggle("muted", !voiceEnabled);
+      aiAudio.muted = !voiceEnabled;
+      if (!voiceEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    // デモモード起動
+    document.getElementById("btn-load-demo").addEventListener("click", loadDemoData);
+
+    // 検索入力
+    const searchInput = document.getElementById("search-input");
+    searchInput.addEventListener("input", () => {
+      currentQuery = searchInput.value;
+      updateClearButtonUI();
+      applyFilterAndRender();
+
+      clearTimeout(searchDebounceTimer);
+      if (currentQuery.trim()) {
+        searchDebounceTimer = setTimeout(() => {
+          recordSearchKeywordsIfHit(currentQuery);
+        }, 1500);
+      }
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(searchDebounceTimer);
+        currentQuery = searchInput.value;
+        applyFilterAndRender();
+        recordSearchKeywordsIfHit(currentQuery);
+        searchInput.blur();
+      }
+    });
+
+    document.getElementById("btn-search-go").addEventListener("click", () => {
+      clearTimeout(searchDebounceTimer);
+      currentQuery = searchInput.value;
+      applyFilterAndRender();
+      recordSearchKeywordsIfHit(currentQuery);
+      searchInput.blur();
+    });
+
+    document.getElementById("btn-clear-search").addEventListener("click", () => {
+      clearTimeout(searchDebounceTimer);
+      searchInput.value = "";
+      currentQuery = "";
+      updateClearButtonUI();
+      applyFilterAndRender();
+    });
+
+    // 期間切替（今日 / 7日間）
+    document.querySelectorAll(".period-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentPeriod = btn.dataset.period;
+        updatePeriodButtonsUI();
+        applyFilterAndRender();
+      });
+    });
+
+    // 更新ボタン
+    document.getElementById("btn-refresh").addEventListener("click", () => {
+      if (isDemoMode) {
+        loadDemoData();
+      } else {
+        fetchInitialData();
+      }
+    });
+
+    // 一気聴きボタン
+    document.getElementById("btn-play-all").addEventListener("click", () => {
+      startPlaybackQueue(filteredEpisodes.slice(), 0, true);
+    });
+
+    // 一覧へ戻る
+    document.getElementById("btn-back-lobby").addEventListener("click", () => {
+      playSessionSeq++;
+      stopAllAudio();
+      activeAiClip = null;
+      showLobbyView();
+    });
+
+    // 下部プレイヤー操作
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (currentQueueIdx > 0) {
+        unlockAllAudio();
+        playQueueAt(playSessionSeq, currentQueueIdx - 1);
+      }
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (currentQueueIdx + 1 < playQueue.length) {
+        unlockAllAudio();
+        playQueueAt(playSessionSeq, currentQueueIdx + 1);
+      }
+    });
+
+    document.getElementById("btn-play-pause").addEventListener("click", () => {
+      unlockAllAudio();
+      togglePlayPause();
+    });
+
+    document.getElementById("btn-speed").addEventListener("click", () => {
+      const nextIdx = (SPEED_STEPS.indexOf(playbackSpeed) + 1) % SPEED_STEPS.length;
+      playbackSpeed = SPEED_STEPS[nextIdx];
+      aiAudio.playbackRate = playbackSpeed;
+      savePrefs();
+      updateSpeedButtonUI();
+    });
+
+    document.getElementById("btn-autoplay").addEventListener("click", () => {
+      autoPlayNext = !autoPlayNext;
+      updateAutoplayButtonUI();
+    });
+  }
+
+  // =========================================================
+  // 画面切替＆UI更新ヘルパー
+  // =========================================================
+  function showLobbyView() {
+    document.getElementById("studio-section").style.display = "none";
+    document.getElementById("player-dock").style.display = "none";
+    document.getElementById("lobby-section").style.display = "block";
+    setOnAir(false);
+  }
+
+  function showStudioView() {
+    document.getElementById("lobby-section").style.display = "none";
+    document.getElementById("studio-section").style.display = "block";
+    document.getElementById("player-dock").style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderPlaylistBox() {
+    const box = document.getElementById("playlist-box");
+    const itemsEl = document.getElementById("playlist-items");
+    if (playQueue.length <= 1) {
+      box.style.display = "none";
+      return;
+    }
+
+    box.style.display = "block";
+    document.getElementById("playlist-head").textContent =
+      `📋 再生リスト（全${playQueue.length}本・タップで切替）`;
+    itemsEl.innerHTML = "";
+
+    playQueue.forEach((ep, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "playlist-row" + (idx === currentQueueIdx ? " current" : "");
+      btn.innerHTML = `
+        <span>${idx === currentQueueIdx ? "▶" : (idx + 1) + "."}</span>
+        <span class="playlist-row-title">${escapeHtml(ep.title)}</span>
+      `;
+      btn.addEventListener("click", () => {
+        unlockAllAudio();
+        playQueueAt(playSessionSeq, idx);
+      });
+      itemsEl.appendChild(btn);
+    });
+  }
+
+  function updatePlayerControlsUI() {
+    document.getElementById("btn-prev").disabled = currentQueueIdx <= 0;
+    document.getElementById("btn-next").disabled = currentQueueIdx < 0 || currentQueueIdx >= playQueue.length - 1;
+
+    const btnPP = document.getElementById("btn-play-pause");
+    if (isBroadcasting && !isPaused) {
+      btnPP.textContent = "⏸ 一時停止";
+    } else if (isPaused) {
+      btnPP.textContent = "▶ 再開";
+    } else {
+      btnPP.textContent = "↻ もう一度聴く";
+    }
+  }
+
+  function updateSpeedButtonUI() {
+    document.getElementById("btn-speed").textContent = playbackSpeed.toFixed(playbackSpeed === 1.25 ? 2 : 1) + "x";
+  }
+
+  function updateAutoplayButtonUI() {
+    const btn = document.getElementById("btn-autoplay");
+    btn.classList.toggle("active-toggle", autoPlayNext);
+    btn.textContent = autoPlayNext ? "🔁 連続" : "1本のみ";
+  }
+
+  function setProgressPercent(pct) {
+    const clamped = Math.max(0, Math.min(100, pct));
+    document.getElementById("progress-fill").style.width = clamped + "%";
+  }
+
+  function highlightSpeaker(speaker) {
+    const a = document.getElementById("host-a");
+    const b = document.getElementById("host-b");
+    a.classList.remove("speaking-a");
+    b.classList.remove("speaking-b");
+    if (speaker === "A") a.classList.add("speaking-a");
+    if (speaker === "B") b.classList.add("speaking-b");
+  }
+
+  function setOnAir(live) {
+    const badge = document.getElementById("onair-badge");
+    badge.textContent = live ? "● ON AIR" : "STANDBY";
+    badge.classList.toggle("live", live);
+  }
+
+  function appendBubble(speaker, text) {
+    const log = document.getElementById("chat-log");
+    const div = document.createElement("div");
+
+    if (speaker === "A") {
+      div.className = "bubble a";
+      div.innerHTML = `<div class="bubble-name">🌲 森さん</div><div>${escapeHtml(text)}</div>`;
+    } else {
+      div.className = "bubble b";
+      div.innerHTML = `<div class="bubble-name">🎙️ 林さん</div><div>${escapeHtml(text)}</div>`;
+    }
+
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function appendSystemNotice(text) {
+    const log = document.getElementById("chat-log");
+    const div = document.createElement("div");
+    div.className = "bubble system";
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  async function postToGas(payload) {
+    const res = await fetch(GAS_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  function sendGaEvent(name, params) {
+    if (typeof gtag === "function") {
+      gtag("event", name, params || {});
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function escapeAttr(str) {
+    return String(str || "").replace(/"/g, "&quot;");
+  }
+
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  // =========================================================
+  // GAS接続前のUI確認用デモデータ（GAS_API_URL設定時は使われません）
+  // =========================================================
+  function loadDemoData() {
+    isDemoMode = true;
+    const now = new Date();
+    const fmt = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const yest = new Date(now.getTime() - 86400000);
+    todayStr = fmt(now);
+    const yestStr = fmt(yest);
+
+    const samples = [
+      {
+        id: "demo_1",
+        date: todayStr,
+        dateShort: "今日",
+        dateLabel: "本日 06:00",
+        title: "スマート林業の現場でドローンとLiDARを活用した立木調査が拡大",
+        source: "林業ニュース（デモ）",
+        link: "",
+        lines: [
+          { speaker: "B", text: "森さん、今日はスマート林業の話題です。ドローンとLiDARを使った立木調査が各地の現場で広がっているそうですね！" },
+          { speaker: "A", text: "そうそう。これまで人が山に入って1本ずつ測っていた胸高直径や本数が、空や地上スキャンでぐっと効率化できるんだよ。" },
+          { speaker: "B", text: "急斜面での作業負担が減るのは大きいですね！導入コストの面はどうなんでしょうか？" },
+          { speaker: "A", text: "最近はスマホのLiDARや低価格ドローンを組み合わせる動きもあって、森林組合でも試しやすくなっているんだよね。" }
+        ]
+      },
+      {
+        id: "demo_2",
+        date: todayStr,
+        dateShort: "今日",
+        dateLabel: "本日 06:00",
+        title: "国産スギ丸太の木材価格、住宅着工の動向受け横ばい推移",
+        source: "木材市況（デモ）",
+        link: "",
+        lines: [
+          { speaker: "B", text: "続いては気になる木材価格のニュースです。国産スギ丸太は横ばいで推移しているようですね。" },
+          { speaker: "A", text: "製材用の需要が落ち着いている一方で、合板やバイオマス向けの引き合いが下支えしている構図なんだよ。" },
+          { speaker: "B", text: "山側の伐採や搬出の計画を立てる上でも、この相場感は目が離せませんね。" },
+          { speaker: "A", text: "その通り。季節ごとの出材量や為替の動きも絡んでくるから、こまめにチェックしておきたいところだね。" }
+        ]
+      },
+      {
+        id: "demo_3",
+        date: todayStr,
+        dateShort: "今日",
+        dateLabel: "本日 06:00",
+        title: "花粉発生源対策で少花粉スギのコンテナ苗増産と再造林支援を強化",
+        source: "林政トピック（デモ）",
+        link: "",
+        lines: [
+          { speaker: "B", text: "林野庁の花粉対策に関連して、少花粉スギのコンテナ苗の増産が進められているそうですよ！" },
+          { speaker: "A", text: "伐って使って、また植える循環を回すには、植えやすくて活着率の高いコンテナ苗の確保がカギになるんだよね。" },
+          { speaker: "B", text: "再造林の現場でも作業の省力化につながりますよね。" },
+          { speaker: "A", text: "そう。一貫作業システムと組み合わせることで、下刈りなどの育林コストも抑えていく狙いがあるんだよ。" }
+        ]
+      },
+      {
+        id: "demo_4",
+        date: yestStr,
+        dateShort: "昨日",
+        dateLabel: "昨日 06:00",
+        title: "中大規模木造建築でCLT採用広がる、脱炭素と地域材活用を両立",
+        source: "木造建築通信（デモ）",
+        link: "",
+        lines: [
+          { speaker: "B", text: "昨日のニュースから、公共施設や商業ビルでのCLT活用が広がっている話題です！" },
+          { speaker: "A", text: "直交集成板のCLTは強度が高くて工期も短縮できるから、鉄骨造やRC造の代わりとして注目されているんだよ。" },
+          { speaker: "B", text: "地域で育ったスギやヒノキが街の建物になるのは嬉しいですね。" },
+          { speaker: "A", text: "炭素を長く固定できるメリットもあって、自治体の脱炭素施策とも相性がいいんだよね。" }
+        ]
+      },
+      {
+        id: "demo_5",
+        date: yestStr,
+        dateShort: "昨日",
+        dateLabel: "昨日 06:00",
+        title: "ナラ枯れ被害対策とクマ出没防止へ、里山林の整備に森林環境譲与税を活用",
+        source: "地域森林ニュース（デモ）",
+        link: "",
+        lines: [
+          { speaker: "B", text: "里山でのナラ枯れやクマ被害への対策として、森林環境譲与税を使った整備が進んでいるそうですね。" },
+          { speaker: "A", text: "集落近くの緩衝帯を整備して見通しを良くすると、クマの出没抑制にもつながるし、枯損木の倒木リスクも減らせるんだよ。" },
+          { speaker: "B", text: "防災と獣害対策の両方に役立つんですね。" },
+          { speaker: "A", text: "地域住民と林業関係者が連携して、安全に管理を続けていく仕組みづくりが大切だね。" }
+        ]
+      }
+    ];
+
+    allEpisodes = samples.map(s => {
+      episodeCache[s.id] = { epData: s, blobUrl: null };
+      return {
+        id: s.id,
+        date: s.date,
+        dateShort: s.dateShort,
+        dateLabel: s.dateLabel,
+        title: s.title,
+        source: s.source,
+        link: s.link,
+        searchText: s.title + " " + s.source + " " + s.lines.map(l => l.text).join(" ")
+      };
+    });
+
+    hotKeywords = [
+      { word: "スマート林業", count: 5 },
+      { word: "木材価格", count: 4 },
+      { word: "ドローン", count: 3 }
+    ];
+
+    updatePlayCountUI(12);
+    document.getElementById("news-updated").textContent = "デモ表示中";
+    document.getElementById("demo-banner").style.display = "none";
+    currentPeriod = "today";
+    updatePeriodButtonsUI();
+    applyFilterAndRender();
+  }
+</script>
+</body>
+</html>
