@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="モリラジ">
-  <title>モリラジ v1.0</title>
+  <title>モリラジ v1.1</title>
 
   <!-- GA4 Tracking Code (林業アプリ共通) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WXBP6CPKLP"></script>
@@ -259,7 +259,7 @@
 
     .search-input::placeholder {
       color: #94a3b8;
-      font-size: 0.79rem;
+      font-size: 0.82rem;
     }
 
     .btn-clear-search {
@@ -942,7 +942,7 @@
     <div class="brand">
       <h1>🌲 モリラジ</h1>
       <span class="brand-sub">森林・林業AIラジオ</span>
-      <span class="ver-tag">v1.0</span>
+      <span class="ver-tag">v1.1</span>
     </div>
     <button type="button" class="btn-header" id="btn-voice-toggle">🔊 音声ON</button>
   </div>
@@ -977,13 +977,13 @@
           class="search-input"
           maxlength="60"
           autocomplete="off"
-          placeholder="例：スマート林業 ドローン（スペースでAND検索可）"
+          placeholder="例：スマート林業 ドローン"
         >
         <button type="button" class="btn-clear-search" id="btn-clear-search" aria-label="検索をクリア">✕</button>
         <button type="button" class="btn-search-go" id="btn-search-go">検索</button>
       </div>
       <div class="search-note">
-        <span>毎朝6時に最大30本を収録・直近7日分を横断検索</span>
+        <span>スペース区切りでAND検索可・毎朝6時収録（直近7日分）</span>
         <span id="search-hit-info"></span>
       </div>
 
@@ -1135,7 +1135,7 @@
   let isDemoMode = false;
   let allEpisodes = [];
   let todayStr = "";
-  let hotKeywords = []; // [{ word: "ドローン", count: 8 }, ...]
+  let hotKeywords = [];
   let currentPeriod = "today"; // "today" | "week"
   let currentQuery = "";
   let filteredEpisodes = [];
@@ -1390,7 +1390,6 @@
       btn.innerHTML = `<span>#${escapeHtml(item.word)}</span><span class="hot-chip-count">${item.count}</span>`;
       btn.addEventListener("click", () => {
         const input = document.getElementById("search-input");
-        // 既に同じワード単体が入力中ならクリア、そうでなければセット
         if (input.value.trim().toLowerCase() === item.word.toLowerCase()) {
           input.value = "";
           currentQuery = "";
@@ -1429,7 +1428,6 @@
     const tokens = tokenizeQuery(currentQuery);
     const isSearching = tokens.length > 0;
 
-    // 検索中は期間タブを隠して7日分すべてから横断検索
     document.getElementById("period-bar").style.display = isSearching ? "none" : "grid";
 
     if (isSearching) {
@@ -1553,7 +1551,6 @@
 
     sendGaEvent("search_news", { search_term: validWords.join(" "), hits: filteredEpisodes.length });
 
-    // デモモード時はローカル上でチップ反映を体験
     if (isDemoMode) {
       validWords.forEach(w => {
         const found = hotKeywords.find(k => k.word.toLowerCase() === w.toLowerCase());
@@ -1663,10 +1660,8 @@
         return;
       }
 
-      // 再生数（延べ数）カウント＆GA4イベント送信
       recordPlayCount(ep);
 
-      // 次の1本を裏で先読み開始（途切れ防止）
       if (idx + 1 < playQueue.length) {
         prefetchEpisode(idx + 1);
       }
@@ -1928,7 +1923,6 @@
         isPaused = false;
         setOnAir(true);
       } else {
-        // 終了後に再度押した場合は最初から再生
         playQueueAt(playSessionSeq, currentQueueIdx);
         return;
       }
@@ -1972,7 +1966,6 @@
   // イベント設定
   // =========================================================
   function setupEvents() {
-    // 音声ON/OFF
     document.getElementById("btn-voice-toggle").addEventListener("click", () => {
       voiceEnabled = !voiceEnabled;
       const btn = document.getElementById("btn-voice-toggle");
@@ -1984,10 +1977,8 @@
       }
     });
 
-    // デモモード起動
     document.getElementById("btn-load-demo").addEventListener("click", loadDemoData);
 
-    // 検索入力
     const searchInput = document.getElementById("search-input");
     searchInput.addEventListener("input", () => {
       currentQuery = searchInput.value;
@@ -2029,7 +2020,6 @@
       applyFilterAndRender();
     });
 
-    // 期間切替（今日 / 7日間）
     document.querySelectorAll(".period-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         currentPeriod = btn.dataset.period;
@@ -2038,7 +2028,6 @@
       });
     });
 
-    // 更新ボタン
     document.getElementById("btn-refresh").addEventListener("click", () => {
       if (isDemoMode) {
         loadDemoData();
@@ -2047,12 +2036,10 @@
       }
     });
 
-    // 一気聴きボタン
     document.getElementById("btn-play-all").addEventListener("click", () => {
       startPlaybackQueue(filteredEpisodes.slice(), 0, true);
     });
 
-    // 一覧へ戻る
     document.getElementById("btn-back-lobby").addEventListener("click", () => {
       playSessionSeq++;
       stopAllAudio();
@@ -2060,7 +2047,6 @@
       showLobbyView();
     });
 
-    // 下部プレイヤー操作
     document.getElementById("btn-prev").addEventListener("click", () => {
       if (currentQueueIdx > 0) {
         unlockAllAudio();
@@ -2232,7 +2218,7 @@
   }
 
   function escapeAttr(str) {
-    return String(str || "").replace(/"/g, "&quot;");
+    return String(str).replace(/"/g, "&quot;");
   }
 
   function escapeRegExp(str) {
@@ -2260,7 +2246,7 @@
         source: "林業ニュース（デモ）",
         link: "",
         lines: [
-          { speaker: "B", text: "森さん、今日はスマート林業の話題です。ドローンとLiDARを使った立木調査が各地の現場で広がっているそうですね！" },
+          { speaker: "B", text: "森さん、ドローンとLiDARを使った立木調査が各地の現場で広がっているそうですね！" },
           { speaker: "A", text: "そうそう。これまで人が山に入って1本ずつ測っていた胸高直径や本数が、空や地上スキャンでぐっと効率化できるんだよ。" },
           { speaker: "B", text: "急斜面での作業負担が減るのは大きいですね！導入コストの面はどうなんでしょうか？" },
           { speaker: "A", text: "最近はスマホのLiDARや低価格ドローンを組み合わせる動きもあって、森林組合でも試しやすくなっているんだよね。" }
@@ -2275,7 +2261,7 @@
         source: "木材市況（デモ）",
         link: "",
         lines: [
-          { speaker: "B", text: "続いては気になる木材価格のニュースです。国産スギ丸太は横ばいで推移しているようですね。" },
+          { speaker: "B", text: "国産スギ丸太の木材価格が、住宅着工の動向を受けて横ばいで推移しているそうですね。" },
           { speaker: "A", text: "製材用の需要が落ち着いている一方で、合板やバイオマス向けの引き合いが下支えしている構図なんだよ。" },
           { speaker: "B", text: "山側の伐採や搬出の計画を立てる上でも、この相場感は目が離せませんね。" },
           { speaker: "A", text: "その通り。季節ごとの出材量や為替の動きも絡んでくるから、こまめにチェックしておきたいところだね。" }
@@ -2283,21 +2269,6 @@
       },
       {
         id: "demo_3",
-        date: todayStr,
-        dateShort: "今日",
-        dateLabel: "本日 06:00",
-        title: "花粉発生源対策で少花粉スギのコンテナ苗増産と再造林支援を強化",
-        source: "林政トピック（デモ）",
-        link: "",
-        lines: [
-          { speaker: "B", text: "林野庁の花粉対策に関連して、少花粉スギのコンテナ苗の増産が進められているそうですよ！" },
-          { speaker: "A", text: "伐って使って、また植える循環を回すには、植えやすくて活着率の高いコンテナ苗の確保がカギになるんだよね。" },
-          { speaker: "B", text: "再造林の現場でも作業の省力化につながりますよね。" },
-          { speaker: "A", text: "そう。一貫作業システムと組み合わせることで、下刈りなどの育林コストも抑えていく狙いがあるんだよ。" }
-        ]
-      },
-      {
-        id: "demo_4",
         date: yestStr,
         dateShort: "昨日",
         dateLabel: "昨日 06:00",
@@ -2305,25 +2276,10 @@
         source: "木造建築通信（デモ）",
         link: "",
         lines: [
-          { speaker: "B", text: "昨日のニュースから、公共施設や商業ビルでのCLT活用が広がっている話題です！" },
+          { speaker: "B", text: "公共施設や商業ビルでCLTの採用が広がっているというニュースです！" },
           { speaker: "A", text: "直交集成板のCLTは強度が高くて工期も短縮できるから、鉄骨造やRC造の代わりとして注目されているんだよ。" },
           { speaker: "B", text: "地域で育ったスギやヒノキが街の建物になるのは嬉しいですね。" },
           { speaker: "A", text: "炭素を長く固定できるメリットもあって、自治体の脱炭素施策とも相性がいいんだよね。" }
-        ]
-      },
-      {
-        id: "demo_5",
-        date: yestStr,
-        dateShort: "昨日",
-        dateLabel: "昨日 06:00",
-        title: "ナラ枯れ被害対策とクマ出没防止へ、里山林の整備に森林環境譲与税を活用",
-        source: "地域森林ニュース（デモ）",
-        link: "",
-        lines: [
-          { speaker: "B", text: "里山でのナラ枯れやクマ被害への対策として、森林環境譲与税を使った整備が進んでいるそうですね。" },
-          { speaker: "A", text: "集落近くの緩衝帯を整備して見通しを良くすると、クマの出没抑制にもつながるし、枯損木の倒木リスクも減らせるんだよ。" },
-          { speaker: "B", text: "防災と獣害対策の両方に役立つんですね。" },
-          { speaker: "A", text: "地域住民と林業関係者が連携して、安全に管理を続けていく仕組みづくりが大切だね。" }
         ]
       }
     ];
