@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="モリラジ">
-  <title>モリラジ</title>
+  <title>モリラジ v1.2</title>
 
   <!-- GA4 Tracking Code (林業アプリ共通) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-WXBP6CPKLP"></script>
@@ -302,7 +302,7 @@
       flex-wrap: wrap;
     }
 
-    /* 動的キーワードチップ（検索ログが溜まったら表示） */
+    /* 動的キーワードチップ（検索確定ログから自動生成） */
     .hot-chips-area {
       display: none;
       margin-top: 10px;
@@ -942,7 +942,7 @@
     <div class="brand">
       <h1>🌲 モリラジ</h1>
       <span class="brand-sub">森林・林業AIラジオ</span>
-      <span class="ver-tag">v1.1</span>
+      <span class="ver-tag">v1.2</span>
     </div>
     <button type="button" class="btn-header" id="btn-voice-toggle">🔊 音声ON</button>
   </div>
@@ -987,7 +987,7 @@
         <span id="search-hit-info"></span>
       </div>
 
-      <!-- リスナーの検索から自動生成される人気ワードチップ（固定なし） -->
+      <!-- リスナーの検索確定ログから自動生成される人気ワードチップ（固定なし） -->
       <div class="hot-chips-area" id="hot-chips-area">
         <div class="hot-chips-label">🔥 よく検索されているキーワード</div>
         <div class="hot-chips-list" id="hot-chips-list"></div>
@@ -1152,8 +1152,7 @@
   const episodeCache = {};
   const episodeFetchPromises = {};
 
-  // 検索ログ送信の重複・連打防止
-  let searchDebounceTimer = null;
+  // 検索ログ送信の重複防止
   let lastLoggedSearchKey = "";
 
   // AIリアル音声プレイヤー
@@ -1333,7 +1332,6 @@
           document.getElementById("news-updated").textContent = data.updatedAt + " 収録";
         }
 
-        // 朝6時前などで当日分がまだ0本の場合は自動で「直近7日間」を表示
         const todayCount = allEpisodes.filter(ep => ep.date === todayStr).length;
         if (todayCount === 0 && allEpisodes.length > 0) {
           currentPeriod = "week";
@@ -1533,7 +1531,7 @@
   }
 
   // =========================================================
-  // 検索キーワードの自動収集（ヒット1件以上のときのみGASへ送信）
+  // 検索キーワードの自動収集（検索確定時＆ヒット1件以上のみ記録）
   // =========================================================
   function recordSearchKeywordsIfHit(query) {
     const tokens = tokenizeQuery(query);
@@ -1980,23 +1978,18 @@
     document.getElementById("btn-load-demo").addEventListener("click", loadDemoData);
 
     const searchInput = document.getElementById("search-input");
+
+    // 入力中は絞り込み表示のみ即時反映（途中ワードのチップ記録はしない）
     searchInput.addEventListener("input", () => {
       currentQuery = searchInput.value;
       updateClearButtonUI();
       applyFilterAndRender();
-
-      clearTimeout(searchDebounceTimer);
-      if (currentQuery.trim()) {
-        searchDebounceTimer = setTimeout(() => {
-          recordSearchKeywordsIfHit(currentQuery);
-        }, 1500);
-      }
     });
 
+    // Enter押下時のみ検索確定としてキーワードを記録
     searchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+      if (e.key === "Enter" && !e.isComposing) {
         e.preventDefault();
-        clearTimeout(searchDebounceTimer);
         currentQuery = searchInput.value;
         applyFilterAndRender();
         recordSearchKeywordsIfHit(currentQuery);
@@ -2004,8 +1997,8 @@
       }
     });
 
+    // 「検索」ボタン押下時のみ検索確定としてキーワードを記録
     document.getElementById("btn-search-go").addEventListener("click", () => {
-      clearTimeout(searchDebounceTimer);
       currentQuery = searchInput.value;
       applyFilterAndRender();
       recordSearchKeywordsIfHit(currentQuery);
@@ -2013,9 +2006,9 @@
     });
 
     document.getElementById("btn-clear-search").addEventListener("click", () => {
-      clearTimeout(searchDebounceTimer);
       searchInput.value = "";
       currentQuery = "";
+      lastLoggedSearchKey = "";
       updateClearButtonUI();
       applyFilterAndRender();
     });
