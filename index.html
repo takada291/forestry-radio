@@ -942,7 +942,7 @@
     <div class="brand">
       <h1>🌲 モリラジ</h1>
       <span class="brand-sub">森林・林業AIラジオ</span>
-      <span class="ver-tag">v1.2</span>
+      <span class="ver-tag">v1.3</span>
     </div>
     <button type="button" class="btn-header" id="btn-voice-toggle">🔊 音声ON</button>
   </div>
@@ -1094,7 +1094,7 @@
 
 <script>
   // =========================================================
-  // ★ デプロイしたGASのウェブアプリURLをここに貼り付け
+  // ★ デプロイしたGASのウェブアプリURL
   // =========================================================
   const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyhuvgsBtDlCusW_VxwU3PKTnqbhdY_aw8OC33jEezBqpmUXXWUYLajKQ8eajgiKl4x/exec";
 
@@ -1121,6 +1121,11 @@
     ["路網", "ろもう"],
     ["治山", "ちさん"],
     ["保安林", "ほあんりん"],
+    ["川下", "かわしも"],
+    ["川中", "かわなか"],
+    ["川上", "かわかみ"],
+    ["土場", "どば"],
+    ["山元", "やまもと"],
     ["LiDAR", "ライダー"],
     ["CLT", "シーエルティー"],
     ["UAV", "ユーエーブイ"],
@@ -1306,6 +1311,18 @@
   }
 
   // =========================================================
+  // GAS GET通信共通ヘルパー（LGWAN等のPOST制限環境に対応）
+  // =========================================================
+  async function getFromGas(paramsObj) {
+    const qs = Object.keys(paramsObj || {})
+      .map(k => encodeURIComponent(k) + "=" + encodeURIComponent(paramsObj[k]))
+      .join("&");
+    const url = GAS_API_URL + "?" + qs + "&t=" + Date.now();
+    const res = await fetch(url, { cache: "no-store" });
+    return await res.json();
+  }
+
+  // =========================================================
   // 初期データ取得（7日分インデックス・本日の再生数・人気検索ワード）
   // =========================================================
   async function fetchInitialData() {
@@ -1319,8 +1336,7 @@
     }
 
     try {
-      const res = await fetch(GAS_API_URL + "?action=init&t=" + Date.now());
-      const data = await res.json();
+      const data = await getFromGas({ action: "init" });
 
       if (data && data.ok) {
         todayStr = data.todayStr || "";
@@ -1362,7 +1378,7 @@
   // =========================================================
   function tokenizeQuery(raw) {
     return String(raw || "")
-      .replace(/ /g, " ")
+      .replace(/\u3000/g, " ")
       .trim()
       .split(/\s+/)
       .filter(Boolean);
@@ -1531,7 +1547,7 @@
   }
 
   // =========================================================
-  // 検索キーワードの自動収集（検索確定時＆ヒット1件以上のみ記録）
+  // 検索キーワードの自動収集（GET方式・LGWAN対応／検索確定時＆ヒット1件以上のみ記録）
   // =========================================================
   function recordSearchKeywordsIfHit(query) {
     const tokens = tokenizeQuery(query);
@@ -1561,7 +1577,7 @@
       return;
     }
 
-    postToGas({ mode: "search", words: validWords }).then(data => {
+    getFromGas({ action: "search", words: validWords.join(",") }).then(data => {
       if (data && Array.isArray(data.hotKeywords)) {
         hotKeywords = data.hotKeywords;
         renderHotChips();
@@ -1577,8 +1593,7 @@
     if (episodeFetchPromises[epId]) return episodeFetchPromises[epId];
 
     episodeFetchPromises[epId] = (async () => {
-      const res = await fetch(GAS_API_URL + "?action=episode&id=" + encodeURIComponent(epId) + "&t=" + Date.now());
-      const data = await res.json();
+      const data = await getFromGas({ action: "episode", id: epId });
       if (!data || !data.ok || !data.episode) return null;
 
       const epData = data.episode;
@@ -1680,6 +1695,7 @@
     }
   }
 
+  // 再生数カウント（GET方式・LGWAN対応）
   function recordPlayCount(ep) {
     sendGaEvent("play_episode", {
       episode_id: ep.id,
@@ -1693,7 +1709,7 @@
       return;
     }
 
-    postToGas({ mode: "play", id: ep.id }).then(data => {
+    getFromGas({ action: "play", id: ep.id }).then(data => {
       if (data && typeof data.todayPlays === "number") {
         updatePlayCountUI(data.todayPlays);
       }
@@ -2187,15 +2203,6 @@
     log.appendChild(div);
     log.scrollTop = log.scrollHeight;
     return div;
-  }
-
-  async function postToGas(payload) {
-    const res = await fetch(GAS_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    return await res.json();
   }
 
   function sendGaEvent(name, params) {
